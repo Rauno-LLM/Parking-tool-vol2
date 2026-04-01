@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pysäköintitunnusten vastausautomaatti – Pro</title>
+  <style>
+    :root {
+      --bg: #f3f6f9;
+      --card: #ffffff;
+      --border: #d8dee6;
+      --text: #1f2937;
+      --muted: #5b6470;
+      --primary: #0b57d0;
+      --primary-hover: #0847ad;
+      --secondary: #5f6368;
+      --secondary-hover: #4b4f53;
+      --danger: #b3261e;
+      --danger-hover: #8c1d18;
+      --success-bg: #eaf7ee;
+      --success-border: #b9dec2;
+      --info-bg: #eef5ff;
+      --info-border: #c8dcff;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0d58a;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1450px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 30px;
+    }
+
+    h2 {
+      margin: 0 0 12px 0;
+      font-size: 22px;
+    }
+
+    h3 {
+      margin: 18px 0 10px 0;
+      font-size: 18px;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .topbar-right {
+      text-align: right;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .row-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.45;
+      min-height: 120px;
+    }
+
+    .message-area {
+      min-height: 240px;
+    }
+
+    .reply-area {
+      min-height: 280px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      margin-top: 12px;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    .secondary {
+      background: var(--secondary);
+    }
+
+    .secondary:hover {
+      background: var(--secondary-hover);
+    }
+
+    .danger {
+      background: var(--danger);
+    }
+
+    .danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .status-box,
+    .warn-box,
+    .success-box {
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .status-box {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+    }
+
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+    }
+
+    .success-box {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: #eef2f7;
+    }
+
+    .chip.good {
+      background: #eaf7ee;
+      border-color: #b9dec2;
+    }
+
+    .chip.warn {
+      background: #fff8e6;
+      border-color: #f0d58a;
+    }
+
+    .chip.info {
+      background: #eef5ff;
+      border-color: #c8dcff;
+    }
+
+    .template-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+
+    .quick-template-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .quick-template-buttons button {
+      margin-top: 0;
+    }
+
+    .mono {
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .two-col-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .topbar {
+        flex-direction: column;
+      }
+
+      .topbar-right {
+        text-align: left;
+      }
+
+      .row,
+      .row-3,
+      .row-4,
+      .two-col-box {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Pysäköintitunnusten vastausautomaatti – Pro</h1>
+        <div class="small">
+          Liitä asiakkaan viesti, tunnista tiedot, tarkista ehdotus ja kopioi valmis vastaus.
+          Tarkista vastaus aina ennen lähettämistä.
+        </div>
+      </div>
+      <div class="topbar-right">
+        Tallennus: selaimen localStorage<br>
+        Toimii paikallisesti ja GitHub Pagesissa
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <div class="stack">
+        <div class="card">
+          <h2>1. Asiakkaan viesti</h2>
+
+          <label for="customerMessage">Liitä asiakkaan viesti tähän</label>
+          <textarea id="customerMessage" class="message-area" placeholder="Esim. Hei, haluaisin autoon ABC-123 kahdeksi kuukaudeksi pysäköintitunnuksen jatkon. Kilometrikorvaukset puuttuvat vielä."></textarea>
+
+          <div class="button-row">
+            <button onclick="analyzeMessage()">Tunnista tiedot viestistä</button>
+            <button class="secondary" onclick="clearCustomerMessage()">Tyhjennä viesti</button>
+          </div>
+
+          <div id="detectedInfo" class="status-box">Ei vielä tunnistettuja tietoja.</div>
+          <div id="warningBox" class="warn-box" style="display:none;"></div>
+          <div id="suggestionBox" class="success-box" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h2>2. Luokittelu ja havainnot</h2>
+
+          <div class="two-col-box">
+            <div>
+              <strong>Arvioitu viestityyppi</strong>
+              <div id="classificationBox" class="status-box" style="margin-top:8px;">
+                Ei vielä luokitusta.
+              </div>
+            </div>
+            <div>
+              <strong>Havaitut asiat</strong>
+              <div id="issueChips" class="chip-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>3. Tunnistetut ja muokattavat tiedot</h2>
+
+          <div class="row-4">
+            <div>
+              <label for="plate">Rekisteritunnus</label>
+              <input id="plate" type="text" placeholder="ABC-123" />
+            </div>
+            <div>
+              <label for="duration">Kesto / kausi</label>
+              <input id="duration" type="text" placeholder="esim. 2 kuukautta / 12 kuukautta / 1.4.–30.9." />
+            </div>
+            <div>
+              <label for="customerName">Asiakkaan nimi</label>
+              <input id="customerName" type="text" placeholder="Valinnainen" />
+            </div>
+            <div>
+              <label for="ownerName">Yritys / omistaja</label>
+              <input id="ownerName" type="text" placeholder="Valinnainen" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="extraNotes">Lisähuomiot</label>
+              <input id="extraNotes" type="text" placeholder="Valinnainen" />
+            </div>
+            <div>
+              <label for="customSubjectPrefix">Aiheen alku</label>
+              <input id="customSubjectPrefix" type="text" value="Pysäköintitunnus" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Vastauspohjan valinta</h2>
+
+          <label for="templateSelect">Valittu vastauspohja</label>
+          <select id="templateSelect"></select>
+
+          <div class="small">
+            Tuetut muuttujat:
+            <span class="mono">{plate}</span>,
+            <span class="mono">{duration}</span>,
+            <span class="mono">{customerName}</span>,
+            <span class="mono">{ownerName}</span>,
+            <span class="mono">{extraNotes}</span>,
+            <span class="mono">{customerNamePart}</span>,
+            <span class="mono">{durationPart}</span>,
+            <span class="mono">{durationPartSentence}</span>
+          </div>
+
+          <h3>Pikavalinnat</h3>
+          <div id="quickTemplateButtons" class="quick-template-buttons"></div>
+
+          <div class="button-row">
+            <button onclick="generateReply()">Luo vastaus</button>
+            <button class="secondary" onclick="suggestTemplateOnly()">Ehdota pohja uudelleen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>5. Valmis vastaus</h2>
+
+          <label for="subjectOutput">Aihe</label>
+          <input id="subjectOutput" type="text" placeholder="Luotu aihe tulee tähän" />
+
+          <div class="button-row">
+            <button onclick="copySubject()">Kopioi aihe</button>
+          </div>
+
+          <label for="replyOutput">Vastaus</label>
+          <textarea id="replyOutput" class="reply-area" placeholder="Valmis vastaus tulee tähän..."></textarea>
+
+          <div class="button-row">
+            <button onclick="copyReply()">Kopioi vastaus</button>
+            <button class="secondary" onclick="copyAll()">Kopioi aihe + vastaus</button>
+            <button class="secondary" onclick="clearReply()">Tyhjennä vastaus</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>6. Muokkaa vastauspohjia</h2>
+          <div id="templateEditor"></div>
+
+          <h3>Lisää uusi pohja</h3>
+          <label for="newTemplateName">Pohjan nimi</label>
+          <input id="newTemplateName" type="text" placeholder="Esim. Lisäselvitys puuttuu" />
+
+          <label for="newTemplateBody">Pohjan teksti</label>
+          <textarea id="newTemplateBody" placeholder="Kirjoita tähän uusi vastauspohja. Voit käyttää muuttujia kuten {plate} ja {duration}."></textarea>
+
+          <div class="button-row">
+            <button onclick="addTemplate()">Lisää uusi pohja</button>
+            <button class="secondary" onclick="exportTemplates()">Vie pohjat JSON-tiedostoon</button>
+          </div>
+
+          <label for="importTemplatesFile">Tuo pohjat JSON-tiedostosta</label>
+          <input id="importTemplatesFile" type="file" accept=".json" onchange="importTemplates(event)" />
+
+          <div class="button-row">
+            <button class="secondary" onclick="resetDefaultTemplates()">Palauta oletuspohjat</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultTemplates = [
+      {
+        name: "Pysäköintitunnus päivitetty",
+        body: `Hei{customerNamePart},
+
+Kiitos viestistäsi.
+
+Pysäköintitunnuksen tiedot on päivitetty ajoneuvolle {plate}{durationPart}.
+
+Lisätietoja pysäköintitunnuksista löydät tarvittaessa Helsingin kaupungin verkkosivuilta.
+
+Ystävällisin terveisin
+Helsingin kaupunki
+Kaupunkiympäristö`
+      },
+      {
+        name: "Kilometrikorvaukset puuttuu",
+        body: `Hei{customerNamePart},
+
+Kiitos viestistäsi.
+
+Ennen kuin voimme käsitellä pysäköintitunnusasiaa ajoneuvolle {plate}, tarvitsemme kilometrikorvauksiin liittyvät tiedot / selvityksen.
+
+Voit lähettää puuttuvan selvityksen vastaamalla tähän viestiin, minkä jälkeen voimme jatkaa asian käsittelyä{durationPartSentence}.
+
+Ystävällisin terveisin
+Helsingin kaupunki
+Kaupunkiympäristö`
+      },
+      {
+        name: "Isännöitsijän todistus puuttuu",
+        body: `Hei{customerNamePart},
+
+Kiitos viestistäsi.
+
+Ennen kuin voimme käsitellä pysäköintitunnusasiaa ajoneuvolle {plate}, tarvitsemme isännöitsijän todistuksen.
+
+Voit lähettää puuttuvan todistuksen vastaamalla tähän viestiin, minkä jälkeen voimme jatkaa asian käsittelyä{durationPartSentence}.
+
+Ystävällisin terveisin
+Helsingin kaupunki
+Kaupunkiympäristö`
+      },
+      {
+        name: "Kilometrikorvaukset ja isännöitsijän todistus puuttuvat",
+        body: `Hei{customerNamePart},
+
+Kiitos viestistäsi.
+
+Ennen kuin voimme käsitellä pysäköintitunnusasiaa ajoneuvolle {plate}, tarvitsemme seuraavat puuttuvat tiedot / liitteet:
+
+- kilometrikorvauksiin liittyvät tiedot / selvityksen
+- isännöitsijän todistuksen
+
+Voit lähettää puuttuvat tiedot vastaamalla tähän viestiin, minkä jälkeen voimme jatkaa asian käsittelyä{durationPartSentence}.
+
+Ystävällisin terveisin
+Helsingin kaupunki
+Kaupunkiympäristö`
+      },
+      {
+        name: "Ajoneuvo ei ole asiakkaan tai yrityksen nimissä",
+        body: `Hei{customerNamePart},
+
+Kiitos viestistäsi.
+
+Emme voi myöntää tai päivittää pysäköintitunnusta ajoneuvolle {plate}, koska ajoneuvo ei ole asiakkaan tai yrityksen nimissä.
+
+Tarvittaessa voit lähettää lisäselvitystä ajoneuvon käyttöoikeudesta tai muun tarvittavan dokumentin vastaamalla tähän viestiin.
+
+Ystävällisin terveisin
+Helsingin kaupunki
+Kaupunkiympäristö`
+      },
+      {
+        name: "Uusi lupa – lisäselvitystä tarvitaan",
+        body: `Hei{customerNamePart},
+
+Kiitos viestistäsi.
+
+Jotta voimme käsitellä uuden pysäköintitunnuksen hakemuksen ajoneuvolle {plate}, tarvitsemme vielä lisäselvitystä tai puuttuvat liitteet.
+
+Voit lähettää tarvittavat tiedot vastaamalla tähän viestiin. Tämän jälkeen voimme jatkaa asian käsittelyä{durationPartSentence}.
+
+Ystävällisin terveisin
+Helsingin kaupunki
+Kaupunkiympäristö`
+      }
+    ];
+
+    let templates = [];
+    let latestIssues = {};
+    let latestClassification = "";
+
+    function saveTemplates() {
+      localStorage.setItem("parkingTemplatesFullPro", JSON.stringify(templates));
+    }
+
+    function loadTemplates() {
+      const saved = localStorage.getItem("parkingTemplatesFullPro");
+      if (saved) {
+        templates = JSON.parse(saved);
+      } else {
+        templates = JSON.parse(JSON.stringify(defaultTemplates));
+        saveTemplates();
+      }
+      refreshTemplateUI();
+    }
+
+    function resetDefaultTemplates() {
+      if (!confirm("Haluatko varmasti palauttaa oletuspohjat? Omat muutokset korvataan.")) return;
+      templates = JSON.parse(JSON.stringify(defaultTemplates));
+      saveTemplates();
+      refreshTemplateUI();
+      showSuggestion("Oletuspohjat palautettu.");
+    }
+
+    function refreshTemplateUI() {
+      refreshTemplateSelect();
+      refreshTemplateEditor();
+      refreshQuickButtons();
+    }
+
+    function refreshTemplateSelect() {
+      const select = document.getElementById("templateSelect");
+      select.innerHTML = "";
+
+      templates.forEach((template, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = template.name;
+        select.appendChild(option);
+      });
+    }
+
+    function refreshQuickButtons() {
+      const container = document.getElementById("quickTemplateButtons");
+      container.innerHTML = "";
+
+      templates.forEach((template, index) => {
+        const btn = document.createElement("button");
+        btn.className = "secondary";
+        btn.textContent = template.name;
+        btn.onclick = () => {
+          document.getElementById("templateSelect").value = index;
+          showSuggestion("Valittu pohja: " + template.name);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function refreshTemplateEditor() {
+      const editor = document.getElementById("templateEditor");
+      editor.innerHTML = "";
+
+      templates.forEach((template, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "template-item";
+
+        wrapper.innerHTML = `
+          <label>Pohjan nimi</label>
+          <input type="text" value="${escapeHtml(template.name)}" onchange="updateTemplateName(${index}, this.value)" />
+          <label>Pohjan teksti</label>
+          <textarea onchange="updateTemplateBody(${index}, this.value)">${escapeHtml(template.body)}</textarea>
+          <div class="button-row">
+            <button class="danger" onclick="deleteTemplate(${index})">Poista pohja</button>
+          </div>
+        `;
+
+        editor.appendChild(wrapper);
+      });
+    }
+
+    function updateTemplateName(index, value) {
+      templates[index].name = value.trim() || "Nimetön pohja";
+      saveTemplates();
+      refreshTemplateUI();
+    }
+
+    function updateTemplateBody(index, value) {
+      templates[index].body = value;
+      saveTemplates();
+    }
+
+    function deleteTemplate(index) {
+      if (!confirm("Poistetaanko tämä pohja?")) return;
+      templates.splice(index, 1);
+      saveTemplates();
+      refreshTemplateUI();
+      showSuggestion("Pohja poistettu.");
+    }
+
+    function addTemplate() {
+      const name = document.getElementById("newTemplateName").value.trim();
+      const body = document.getElementById("newTemplateBody").value.trim();
+
+      if (!name || !body) {
+        alert("Anna uudelle pohjalle nimi ja teksti.");
+        return;
+      }
+
+      templates.push({ name, body });
+      saveTemplates();
+      refreshTemplateUI();
+
+      document.getElementById("newTemplateName").value = "";
+      document.getElementById("newTemplateBody").value = "";
+
+      showSuggestion("Uusi pohja lisätty: " + name);
+    }
+
+    function exportTemplates() {
+      const blob = new Blob([JSON.stringify(templates, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "parking-templates.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importTemplates(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+
+          if (!Array.isArray(imported)) throw new Error("Virheellinen muoto");
+          if (!imported.every(item => typeof item.name === "string" && typeof item.body === "string")) {
+            throw new Error("Virheellinen rakenne");
+          }
+
+          templates = imported;
+          saveTemplates();
+          refreshTemplateUI();
+          showSuggestion("Pohjat tuotu onnistuneesti.");
+        } catch (err) {
+          alert("Pohjien tuonti epäonnistui. Tarkista JSON-tiedosto.");
+        }
+      };
+
+      reader.readAsText(file, "UTF-8");
+    }
+
+    function clearCustomerMessage() {
+      document.getElementById("customerMessage").value = "";
+      document.getElementById("detectedInfo").innerHTML = "Ei vielä tunnistettuja tietoja.";
+      document.getElementById("classificationBox").innerHTML = "Ei vielä luokitusta.";
+      document.getElementById("warningBox").style.display = "none";
+      document.getElementById("warningBox").innerHTML = "";
+      latestIssues = {};
+      latestClassification = "";
+      renderIssueChips({});
+      showSuggestion("Viestikenttä tyhjennetty.");
+    }
+
+    function clearReply() {
+      document.getElementById("subjectOutput").value = "";
+      document.getElementById("replyOutput").value = "";
+    }
+
+    function analyzeMessage() {
+      const text = document.getElementById("customerMessage").value || "";
+      const plate = detectLicensePlate(text);
+      const duration = detectDuration(text);
+      const issues = detectIssues(text);
+      const classification = classifyMessage(text, issues);
+
+      latestIssues = issues;
+      latestClassification = classification;
+
+      if (plate) document.getElementById("plate").value = plate;
+      if (duration) document.getElementById("duration").value = duration;
+
+      renderDetectedInfo(plate, duration, issues);
+      renderIssueChips(issues);
+      renderClassification(classification);
+
+      const suggestedTemplateIndex = suggestTemplateIndex(issues, classification);
+      document.getElementById("templateSelect").value = suggestedTemplateIndex;
+
+      const suggestedName = templates[suggestedTemplateIndex]?.name || "ei valittu";
+      showSuggestion("Työkalu ehdottaa pohjaa: " + suggestedName);
+
+      renderWarnings(plate, duration);
+    }
+
+    function suggestTemplateOnly() {
+      const text = document.getElementById("customerMessage").value || "";
+      const issues = Object.keys(latestIssues).length ? latestIssues : detectIssues(text);
+      const classification = latestClassification || classifyMessage(text, issues);
+
+      const suggestedTemplateIndex = suggestTemplateIndex(issues, classification);
+      document.getElementById("templateSelect").value = suggestedTemplateIndex;
+
+      const suggestedName = templates[suggestedTemplateIndex]?.name || "ei valittu";
+      showSuggestion("Työkalu ehdottaa pohjaa: " + suggestedName);
+    }
+
+    function detectLicensePlate(text) {
+      const source = text.toUpperCase();
+      const regexes = [
+        /\b([A-ZÅÄÖ]{2,3}-\d{1,3})\b/g,
+        /\b([A-ZÅÄÖ]{2,3}\s\d{1,3})\b/g,
+        /\b([A-ZÅÄÖ]{2,3}\d{1,3})\b/g
+      ];
+
+      for (const regex of regexes) {
+        const match = regex.exec(source);
+        if (match) {
+          return normalizePlate(match[1]);
+        }
+      }
+      return "";
+    }
+
+    function normalizePlate(plate) {
+      let p = plate.toUpperCase().replace(/\s+/g, "-").replace(/--+/g, "-");
+      const plainMatch = p.match(/^([A-ZÅÄÖ]{2,3})(\d{1,3})$/);
+      if (plainMatch) {
+        p = plainMatch[1] + "-" + plainMatch[2];
+      }
+      return p;
+    }
+
+    function detectDuration(text) {
+      const lower = text.toLowerCase();
+
+      const directPatterns = [
+        { regex: /(\d+)\s*(kk|kuukautta|kuukaudeksi|kuukauden|kuukausi)/i, format: m => `${m[1]} kuukautta` },
+        { regex: /(\d+)\s*(v|vuotta|vuodeksi|vuoden)/i, format: m => `${m[1]} vuotta` },
+        { regex: /\b(pari)\s*(kuukautta|kk)\b/i, value: "2 kuukautta" },
+        { regex: /\b(puoli vuotta|6 kk|kuusi kuukautta)\b/i, value: "6 kuukautta" },
+        { regex: /\b(koko vuosi|vuodeksi|12 kk|12 kuukautta)\b/i, value: "12 kuukautta" },
+        { regex: /\b(kesäksi)\b/i, value: "kesäksi" },
+        { regex: /\b(talveksi)\b/i, value: "talveksi" },
+        { regex: /\b(kaudelle\s+[^\n\r,.!]+)/i, format: m => m[1] },
+        { regex: /\b(\d{1,2}\.\d{1,2}\.\s*[-–]\s*\d{1,2}\.\d{1,2}\.?)\b/i, format: m => m[1] }
+      ];
+
+      for (const item of directPatterns) {
+        const match = lower.match(item.regex);
+        if (match) return item.value || item.format(match);
+      }
+
+      const monthWords = {
+        "yhdeksi": "1 kuukausi",
+        "yksi": "1 kuukausi",
+        "kahdeksi": "2 kuukautta",
+        "kaksi": "2 kuukautta",
+        "kolmeksi": "3 kuukautta",
+        "kolme": "3 kuukautta",
+        "neljäksi": "4 kuukautta",
+        "neljä": "4 kuukautta",
+        "viideksi": "5 kuukautta",
+        "viisi": "5 kuukautta",
+        "kuudeksi": "6 kuukautta",
+        "kuusi": "6 kuukautta",
+        "seitsemäksi": "7 kuukautta",
+        "seitsemän": "7 kuukautta",
+        "kahdeksaksi": "8 kuukautta",
+        "kahdeksan": "8 kuukautta",
+        "yhdeksäksi": "9 kuukautta",
+        "yhdeksän": "9 kuukautta",
+        "kymmeneksi": "10 kuukautta",
+        "kymmenen": "10 kuukautta",
+        "yhdentoista": "11 kuukautta",
+        "kahdentoista": "12 kuukautta"
+      };
+
+      for (const key in monthWords) {
+        const re = new RegExp("\\b" + key + "\\s+(kuukaudeksi|kuukautta|kk)\\b", "i");
+        if (re.test(lower)) return monthWords[key];
+      }
+
+      return "";
+    }
+
+    function detectIssues(text) {
+      const lower = text.toLowerCase();
+
+      return {
+        kilometrikorvaus:
+          /kilometrikorvaus|kilometrikorvaukset|km-korvaus|km korvaus|km-korvaukset|verottaja/.test(lower),
+
+        isannoitsija:
+          /isännöitsijä|isannoitsija|isännöitsijän todistus|isannoitsijan todistus/.test(lower),
+
+        ownership:
+          /ei.*(omista|omistuksessa|nimissä)|ei ole.*nimissä|not.*owner|not.*registered|ajoneuvo ei ole.*nimissä/.test(lower)
+      };
+    }
+
+    function classifyMessage(text, issues) {
+      const lower = text.toLowerCase();
+
+      if (issues.ownership) return "Todennäköinen omistajuus- tai nimissäolo-ongelma";
+      if (issues.kilometrikorvaus && issues.isannoitsija) return "Todennäköinen puuttuvien liitteiden yhdistelmä";
+      if (issues.kilometrikorvaus) return "Todennäköinen kilometrikorvausasia / puuttuva selvitys";
+      if (issues.isannoitsija) return "Todennäköinen isännöitsijän todistus puuttuu";
+
+      if (/jatko|jatkaa|jatkoa|pidentää|pidennys|renew|extension/.test(lower)) {
+        return "Todennäköinen jatkohakemus / pidennys";
+      }
+
+      if (/uusi lupa|uuden luvan|ensimmäistä kertaa|new permit|haen lupaa|hakemus/.test(lower)) {
+        return "Todennäköinen uusi lupahakemus";
+      }
+
+      if (/voinko|saanko|miten|how|can i/.test(lower)) {
+        return "Todennäköinen kysely / neuvontapyyntö";
+      }
+
+      return "Yleinen pysäköintitunnusasia";
+    }
+
+    function suggestTemplateIndex(issues, classification) {
+      let name = "Pysäköintitunnus päivitetty";
+
+      if (issues.kilometrikorvaus && issues.isannoitsija) {
+        name = "Kilometrikorvaukset ja isännöitsijän todistus puuttuvat";
+      } else if (issues.kilometrikorvaus) {
+        name = "Kilometrikorvaukset puuttuu";
+      } else if (issues.isannoitsija) {
+        name = "Isännöitsijän todistus puuttuu";
+      } else if (issues.ownership) {
+        name = "Ajoneuvo ei ole asiakkaan tai yrityksen nimissä";
+      } else if (classification.includes("uusi lupahakemus")) {
+        name = "Uusi lupa – lisäselvitystä tarvitaan";
+      }
+
+      const idx = templates.findIndex(t => t.name === name);
+      return idx >= 0 ? idx : 0;
+    }
+
+    function renderDetectedInfo(plate, duration, issues) {
+      const lines = [];
+      lines.push("<strong>Rekisteritunnus:</strong> " + (plate || "ei tunnistettu"));
+      lines.push("<strong>Kesto / kausi:</strong> " + (duration || "ei tunnistettu"));
+      lines.push("<br><strong>Havaitut asiat:</strong>");
+
+      const issueLines = [];
+      if (issues.kilometrikorvaus) issueLines.push("✔ kilometrikorvaus / verottaja mainittu");
+      if (issues.isannoitsija) issueLines.push("✔ isännöitsijä / isännöitsijän todistus mainittu");
+      if (issues.ownership) issueLines.push("✔ omistajuus- tai nimissäolo-ongelma havaittu");
+
+      if (issueLines.length === 0) issueLines.push("– ei erityisiä ongelmia");
+
+      document.getElementById("detectedInfo").innerHTML = lines.concat(issueLines).join("<br>");
+    }
+
+    function renderIssueChips(issues) {
+      const chipBox = document.getElementById("issueChips");
+      chipBox.innerHTML = "";
+
+      const items = [
+        { label: "Kilometrikorvaus", active: !!issues.kilometrikorvaus },
+        { label: "Isännöitsijä / todistus", active: !!issues.isannoitsija },
+        { label: "Omistajuus / nimissäolo", active: !!issues.ownership }
+      ];
+
+      items.forEach(item => {
+        const span = document.createElement("span");
+        span.className = "chip " + (item.active ? "warn" : "good");
+        span.textContent = item.label + ": " + (item.active ? "havaittu" : "ei havaittu");
+        chipBox.appendChild(span);
+      });
+    }
+
+    function renderClassification(classification) {
+      document.getElementById("classificationBox").innerHTML = classification || "Ei vielä luokitusta.";
+    }
+
+    function renderWarnings(plate, duration) {
+      const warningBox = document.getElementById("warningBox");
+      const warnings = [];
+
+      if (!plate) warnings.push("Rekisteritunnusta ei tunnistettu automaattisesti.");
+      if (!duration) warnings.push("Kestoa tai kautta ei tunnistettu automaattisesti.");
+
+      if (warnings.length === 0) {
+        warningBox.style.display = "none";
+        warningBox.innerHTML = "";
+        return;
+      }
+
+      warningBox.style.display = "block";
+      warningBox.innerHTML = "<strong>Tarkista nämä:</strong><br>" + warnings.join("<br>");
+    }
+
+    function generateSubject(plate, duration) {
+      const prefix = document.getElementById("customSubjectPrefix").value.trim() || "Pysäköintitunnus";
+      let subject = prefix;
+      if (plate) subject += " – " + plate;
+      if (duration) subject += " – " + duration;
+      return subject;
+    }
+
+    function generateReply() {
+      const selectedIndex = document.getElementById("templateSelect").value;
+      const template = templates[selectedIndex];
+
+      if (!template) {
+        alert("Valitse vastauspohja.");
+        return;
+      }
+
+      const plate = document.getElementById("plate").value.trim() || "[rekisteritunnus]";
+      const duration = document.getElementById("duration").value.trim();
+      const customerName = document.getElementById("customerName").value.trim();
+      const ownerName = document.getElementById("ownerName").value.trim();
+      const extraNotes = document.getElementById("extraNotes").value.trim();
+
+      const customerNamePart = customerName ? " " + customerName : "";
+      const durationPart = duration ? " " + duration + " ajalle" : "";
+      const durationPartSentence = duration ? " (" + duration + ")" : "";
+
+      let output = template.body
+        .replaceAll("{plate}", plate)
+        .replaceAll("{duration}", duration || "[kesto]")
+        .replaceAll("{customerName}", customerName || "")
+        .replaceAll("{ownerName}", ownerName || "")
+        .replaceAll("{extraNotes}", extraNotes || "")
+        .replaceAll("{customerNamePart}", customerNamePart)
+        .replaceAll("{durationPart}", durationPart)
+        .replaceAll("{durationPartSentence}", durationPartSentence);
+
+      document.getElementById("replyOutput").value = output;
+      document.getElementById("subjectOutput").value = generateSubject(plate, duration);
+      showSuggestion("Vastaus luotu.");
+    }
+
+    async function copyReply() {
+      await safeCopy(document.getElementById("replyOutput").value, "Vastaus kopioitu.");
+    }
+
+    async function copySubject() {
+      await safeCopy(document.getElementById("subjectOutput").value, "Aihe kopioitu.");
+    }
+
+    async function copyAll() {
+      const subject = document.getElementById("subjectOutput").value;
+      const reply = document.getElementById("replyOutput").value;
+      await safeCopy("Aihe: " + subject + "\n\n" + reply, "Aihe ja vastaus kopioitu.");
+    }
+
+    async function safeCopy(text, successMessage) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showSuggestion(successMessage);
+      } catch (err) {
+        alert("Kopiointi ei onnistunut automaattisesti. Kopioi teksti käsin.");
+      }
+    }
+
+    function showSuggestion(message) {
+      const box = document.getElementById("suggestionBox");
+      box.style.display = "block";
+      box.innerHTML = message;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    loadTemplates();
+    renderIssueChips({});
+  </script>
+</body>
+</html>
